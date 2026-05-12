@@ -1,0 +1,180 @@
+{
+  "name": "vscode-lemon",
+  "displayName": "Lemon Language Support",
+  "description": "Language support for Lemon programming language - syntax highlighting, diagnostics, and IntelliSense",
+  "version": "1.0.0",
+  "publisher": "lemon-lang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Casaer-X/Lemon-Language.git"
+  },
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Snippets"
+  ],
+  "keywords": [
+    "lemon",
+    "language",
+    "programming",
+    "syntax",
+    "highlighting"
+  ],
+  "activationEvents": [
+    "onLanguage:lemon"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "lemon",
+        "aliases": [
+          "Lemon",
+          "lemon"
+        ],
+        "extensions": [
+          ".lm"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/lemon-light.svg",
+          "dark": "./icons/lemon-dark.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lemon",
+        "scopeName": "source.lemon",
+        "path": "./syntaxes/lemon.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "lemon",
+        "path": "./snippets/lemon.json"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "Lemon Language",
+      "properties": {
+        "lemon.languageServer.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the Lemon language server for diagnostics and IntelliSense"
+        },
+        "lemon.languageServer.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the Lemon language server executable (lemonc). Leave empty to use PATH."
+        },
+        "lemon.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable diagnostic messages (errors and warnings)"
+        },
+        "lemon.diagnostics.onChange": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run diagnostics on file change (if false, only on save)"
+        },
+        "lemon.completion.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable auto-completion"
+        },
+        "lemon.formatting.enable": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable code formatting (experimental)"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "lemon.run",
+        "title": "Run Lemon Program",
+        "category": "Lemon",
+        "icon": "$(play)"
+      },
+      {
+        "command": "lemon.compile",
+        "title": "Compile Lemon Program",
+        "category": "Lemon",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "lemon.compileBytecode",
+        "title": "Compile to Bytecode",
+        "category": "Lemon",
+        "icon": "$(file-binary)"
+      },
+      {
+        "command": "lemon.buildProject",
+        "title": "Build Lemon Project",
+        "category": "Lemon",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "lemon.compileWithAnnotation",
+        "title": "Compile with Annotation (Auto-detect)",
+        "category": "Lemon",
+        "icon": "$(symbol-misc)"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "lemon.run",
+          "when": "editorLangId == lemon",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "lemon.run",
+          "when": "resourceExtname == .lm",
+          "group": "2_lemon@1"
+        },
+        {
+          "command": "lemon.compile",
+          "when": "resourceExtname == .lm",
+          "group": "2_lemon@2"
+        },
+        {
+          "command": "lemon.compileWithAnnotation",
+          "when": "resourceExtname == .lm",
+          "group": "2_lemon@3"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "lemon.run",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus && editorLangId == lemon"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.74.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vsce": "^2.15.0"
+  }
+}

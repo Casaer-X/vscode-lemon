@@ -1,0 +1,148 @@
+{
+  "Class Declaration": {
+    "prefix": "class",
+    "body": [
+      "public class ${1:ClassName} {",
+      "    ${2:// fields}",
+      "",
+      "    public ${1:ClassName}(${3}) {",
+      "        ${4:// constructor}",
+      "    }",
+      "",
+      "    ${5:// methods}",
+      "}"
+    ],
+    "description": "Declare a new class"
+  },
+  "Interface Declaration": {
+    "prefix": "interface",
+    "body": [
+      "public interface ${1:InterfaceName} {",
+      "    ${2:returnType} ${3:methodName}(${4:params});",
+      "}"
+    ],
+    "description": "Declare a new interface"
+  },
+  "Main Method": {
+    "prefix": "main",
+    "body": [
+      "public class App {",
+      "    public static void main(String[] args) {",
+      "        ${1:// TODO: implement}",
+      "    }",
+      "}"
+    ],
+    "description": "Create a main method entry point"
+  },
+  "Method Declaration": {
+    "prefix": "method",
+    "body": [
+      "public ${1:void} ${2:methodName}(${3:params}) {",
+      "    ${4:// TODO: implement}",
+      "}"
+    ],
+    "description": "Declare a new method"
+  },
+  "If Statement": {
+    "prefix": "if",
+    "body": [
+      "if (${1:condition}) {",
+      "    ${2:// TODO}",
+      "}"
+    ],
+    "description": "If statement"
+  },
+  "If-Else Statement": {
+    "prefix": "ifelse",
+    "body": [
+      "if (${1:condition}) {",
+      "    ${2:// TODO}",
+      "} else {",
+      "    ${3:// TODO}",
+      "}"
+    ],
+    "description": "If-else statement"
+  },
+  "For Loop": {
+    "prefix": "for",
+    "body": [
+      "for (int ${1:i} = 0; ${1:i} < ${2:count}; ${1:i}++) {",
+      "    ${3:// TODO}",
+      "}"
+    ],
+    "description": "For loop"
+  },
+  "While Loop": {
+    "prefix": "while",
+    "body": [
+      "while (${1:condition}) {",
+      "    ${2:// TODO}",
+      "}"
+    ],
+    "description": "While loop"
+  },
+  "Try-Catch": {
+    "prefix": "trycatch",
+    "body": [
+      "try {",
+      "    ${1:// TODO}",
+      "} catch (${2:Exception} ${3:e}) {",
+      "    ${4:// handle error}",
+      "}"
+    ],
+    "description": "Try-catch block"
+  },
+  "Package Declaration": {
+    "prefix": "package",
+    "body": [
+      "package ${1:main};"
+    ],
+    "description": "Package declaration"
+  },
+  "Import Statement": {
+    "prefix": "import",
+    "body": [
+      "import ${1:module};"
+    ],
+    "description": "Import statement"
+  },
+  "Print Statement": {
+    "prefix": "print",
+    "body": [
+      "printf(\"${1:%s}\\n\"${2:, args});"
+    ],
+    "description": "Print with printf"
+  },
+  "New Instance": {
+    "prefix": "new",
+    "body": [
+      "${1:Type} ${2:var} = new ${1:Type}(${3});"
+    ],
+    "description": "Create new instance"
+  },
+  "Getter Method": {
+    "prefix": "getter",
+    "body": [
+      "public ${1:Type} get${2:Name}() {",
+      "    return this.${3:field};",
+      "}"
+    ],
+    "description": "Generate getter method"
+  },
+  "Setter Method": {
+    "prefix": "setter",
+    "body": [
+      "public void set${1:Name}(${2:Type} ${3:value}) {",
+      "    this.${4:field} = ${3:value};",
+      "}"
+    ],
+    "description": "Generate setter method"
+  },
+  "Annotation": {
+    "prefix": "@",
+    "body": [
+      "@${1:override}"
+    ],
+    "description": "Annotation"
+  }
+}
