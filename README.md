@@ -35,11 +35,23 @@ Provides syntax highlighting, IntelliSense, real-time diagnostics, hover informa
 
 ### Code Snippets
 - `class` - Class declaration
-- `main` - Main method entry point
+- `main` - Main method entry point (any class name)
+- `scall` - Static method call
+- `icall` - Instance method call (this.method())
+- `sclass` - Class with static method
 - `if` / `ifelse` - Conditional statements
 - `for` / `while` - Loops
 - `trycatch` - Exception handling
 - And more...
+
+### Method Access Rules
+
+Lemon follows Java-style method access conventions:
+
+- **Static methods**: `ClassName.methodName(args)` — e.g., `Math.abs(-42)`
+- **Instance methods**: `object.methodName(args)` — e.g., `obj.greet()`
+- **Within a class**: `this.methodName(args)` for instance methods, `ClassName.methodName(args)` for static methods
+- **Bare method calls are prohibited**: You must use `this.` or `ClassName.` prefix when calling methods within a class
 
 ### Commands
 | Command | Shortcut | Description |

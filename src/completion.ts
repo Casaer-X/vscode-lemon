@@ -96,6 +96,55 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
     ): vscode.CompletionItem[] {
         const items: vscode.CompletionItem[] = [];
 
+        if (objectName === 'this') {
+            const currentClassName = this.findCurrentClassName(document);
+            if (currentClassName) {
+                const classFields = this.findClassFields(currentClassName, document);
+                const classMethods = this.findClassMethods(currentClassName, document);
+                for (const field of classFields) {
+                    const item = new vscode.CompletionItem(field.name, vscode.CompletionItemKind.Field);
+                    item.detail = `Field: ${field.type}`;
+                    items.push(item);
+                }
+                for (const method of classMethods) {
+                    const item = new vscode.CompletionItem(method.name, vscode.CompletionItemKind.Method);
+                    item.detail = `Method: ${method.returnType}`;
+                    item.documentation = new vscode.MarkdownString(`Parameters: ${method.params.join(', ')}`);
+                    items.push(item);
+                }
+            }
+            return items;
+        }
+
+        const documentSymbols = this.extractDocumentSymbols(document);
+        if (documentSymbols.classes.includes(objectName)) {
+            const classMethods = this.findClassMethods(objectName, document);
+            const classFields = this.findClassFields(objectName, document);
+            for (const field of classFields) {
+                const item = new vscode.CompletionItem(field.name, vscode.CompletionItemKind.Field);
+                item.detail = `Static Field: ${field.type}`;
+                items.push(item);
+            }
+            for (const method of classMethods) {
+                const item = new vscode.CompletionItem(method.name, vscode.CompletionItemKind.Method);
+                item.detail = `Method: ${method.returnType}`;
+                item.documentation = new vscode.MarkdownString(`Parameters: ${method.params.join(', ')}`);
+                items.push(item);
+            }
+            if (objectName === 'String') {
+                const stringStaticMethods = [
+                    { name: 'intToString', detail: 'Static Method: String', doc: 'Convert int to String' },
+                ];
+                for (const m of stringStaticMethods) {
+                    const item = new vscode.CompletionItem(m.name, vscode.CompletionItemKind.Method);
+                    item.detail = m.detail;
+                    item.documentation = new vscode.MarkdownString(m.doc);
+                    items.push(item);
+                }
+            }
+            return items;
+        }
+
         // Find the type of the object
         const varType = this.findVariableType(objectName, document);
         if (!varType) return items;
@@ -172,6 +221,37 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
             if (typeMatch) return typeMatch[1];
         }
         return null;
+    }
+
+    private findCurrentClassName(document: vscode.TextDocument): string | null {
+        const text = document.getText();
+        const lines = text.split('\n');
+        let lastClassName: string | null = null;
+        let braceDepth = 0;
+        let classStartDepth = -1;
+        for (const line of lines) {
+            const classMatch = line.match(/^\s*(?:public\s+)?class\s+(\w+)/);
+            if (classMatch) {
+                lastClassName = classMatch[1];
+                classStartDepth = -1;
+            }
+            for (const char of line) {
+                if (char === '{') {
+                    braceDepth++;
+                    if (classStartDepth === -1 && lastClassName) {
+                        classStartDepth = braceDepth;
+                    }
+                }
+                else if (char === '}') {
+                    if (braceDepth === classStartDepth) {
+                        lastClassName = null;
+                        classStartDepth = -1;
+                    }
+                    braceDepth--;
+                }
+            }
+        }
+        return lastClassName;
     }
 
     private findClassFields(className: string, document: vscode.TextDocument): { name: string; type: string }[] {
@@ -337,6 +417,12 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
             { name: 'scanf', detail: 'Function', doc: 'Read formatted input' },
             { name: 'malloc', detail: 'Function', doc: 'Allocate memory' },
             { name: 'free', detail: 'Function', doc: 'Free memory' },
+            { name: 'exit', detail: 'Function', doc: 'Exit program with code' },
+            { name: 'clock', detail: 'Function', doc: 'Get clock ticks' },
+            { name: 'strlen', detail: 'Function', doc: 'Get string length' },
+            { name: 'strcmp', detail: 'Function', doc: 'Compare strings' },
+            { name: 'srand', detail: 'Function', doc: 'Set random seed' },
+            { name: 'rand', detail: 'Function', doc: 'Generate random number' },
             { name: 'gc_alloc', detail: 'Function', doc: 'GC allocate' },
             { name: 'gc_mark', detail: 'Function', doc: 'GC mark' },
             { name: 'gc_sweep', detail: 'Function', doc: 'GC sweep' },
