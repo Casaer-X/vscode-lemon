@@ -97,7 +97,7 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
         const items: vscode.CompletionItem[] = [];
 
         if (objectName === 'this') {
-            const currentClassName = this.findCurrentClassName(document);
+            const currentClassName = this.findCurrentClassName(document, undefined);
             if (currentClassName) {
                 const classFields = this.findClassFields(currentClassName, document);
                 const classMethods = this.findClassMethods(currentClassName, document);
@@ -223,13 +223,15 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
         return null;
     }
 
-    private findCurrentClassName(document: vscode.TextDocument): string | null {
+    private findCurrentClassName(document: vscode.TextDocument, position?: vscode.Position): string | null {
         const text = document.getText();
         const lines = text.split('\n');
         let lastClassName: string | null = null;
         let braceDepth = 0;
         let classStartDepth = -1;
-        for (const line of lines) {
+        const maxLine = position ? position.line + 1 : lines.length;
+        for (let i = 0; i < Math.min(lines.length, maxLine); i++) {
+            const line = lines[i];
             const classMatch = line.match(/^\s*(?:public\s+)?class\s+(\w+)/);
             if (classMatch) {
                 lastClassName = classMatch[1];
@@ -373,12 +375,12 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
 
     private createKeywordCompletions(): vscode.CompletionItem[] {
         const keywords = [
-            'class', 'interface', 'extends', 'implements', 'abstract', 'virtual',
+            'class', 'interface', 'enum', 'extends', 'implements', 'abstract', 'virtual',
             'override', 'final', 'static', 'public', 'private', 'reflectable',
             'new', 'delete', 'null', 'true', 'false', 'if', 'else', 'for',
             'while', 'return', 'break', 'continue', 'try', 'catch', 'throw',
             'import', 'package', 'extern', 'sizeof', 'typeid', 'this', 'super',
-            'instanceof', 'as', 'finally'
+            'instanceof', 'as', 'finally', 'match', 'switch', 'case', 'default', 'in'
         ];
         return keywords.map(kw => {
             const item = new vscode.CompletionItem(kw, vscode.CompletionItemKind.Keyword);
@@ -438,12 +440,13 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
 
     private isKeyword(name: string): boolean {
         const keywords = new Set([
-            'class', 'interface', 'extends', 'implements', 'abstract', 'virtual',
+            'class', 'interface', 'enum', 'extends', 'implements', 'abstract', 'virtual',
             'override', 'final', 'static', 'public', 'private', 'reflectable',
             'new', 'delete', 'null', 'true', 'false', 'if', 'else', 'for',
             'while', 'return', 'break', 'continue', 'try', 'catch', 'throw',
             'import', 'package', 'extern', 'sizeof', 'typeid', 'this', 'super',
-            'instanceof', 'as', 'finally', 'void', 'bool', 'byte', 'char',
+            'instanceof', 'as', 'finally', 'match', 'switch', 'case', 'default', 'in',
+            'void', 'bool', 'byte', 'char',
             'short', 'int', 'long', 'float', 'double'
         ]);
         return keywords.has(name);

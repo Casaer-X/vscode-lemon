@@ -57,8 +57,8 @@ async function runLemonProgram() {
     terminal.show();
     // Compile and run (auto-detect target from annotations)
     const outputPath = filePath.replace(/\.lm$/, '.exe');
-    terminal.sendText(`${lemonc} "${filePath}" -o "${outputPath}"`);
-    terminal.sendText(`"${outputPath}"`);
+    terminal.sendText(`${quoteForShell(lemonc)} ${quoteForShell(filePath)} --target exe -o ${quoteForShell(outputPath)}`);
+    terminal.sendText(quoteForShell(outputPath));
 }
 async function compileLemonProgram() {
     const editor = vscode.window.activeTextEditor;
@@ -79,7 +79,7 @@ async function compileLemonProgram() {
     }, async (progress) => {
         return new Promise((resolve, reject) => {
             const outputPath = filePath.replace(/\.lm$/, '.exe');
-            const process = cp.spawn(lemonc, [filePath, '-o', outputPath], {
+            const process = cp.spawn(lemonc, [filePath, '--target', 'exe', '-o', outputPath], {
                 windowsHide: true
             });
             let stderr = '';
@@ -223,5 +223,8 @@ async function compileWithAnnotation() {
             });
         });
     });
+}
+function quoteForShell(value) {
+    return `"${value.replace(/"/g, '\\"')}"`;
 }
 //# sourceMappingURL=commands.js.map

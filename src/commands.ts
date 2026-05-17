@@ -22,8 +22,8 @@ export async function runLemonProgram(): Promise<void> {
 
     // Compile and run (auto-detect target from annotations)
     const outputPath = filePath.replace(/\.lm$/, '.exe');
-    terminal.sendText(`${lemonc} "${filePath}" -o "${outputPath}"`);
-    terminal.sendText(`"${outputPath}"`);
+    terminal.sendText(`${quoteForShell(lemonc)} ${quoteForShell(filePath)} --target exe -o ${quoteForShell(outputPath)}`);
+    terminal.sendText(quoteForShell(outputPath));
 }
 
 export async function compileLemonProgram(): Promise<void> {
@@ -48,7 +48,7 @@ export async function compileLemonProgram(): Promise<void> {
     }, async (progress) => {
         return new Promise<void>((resolve, reject) => {
             const outputPath = filePath.replace(/\.lm$/, '.exe');
-            const process = cp.spawn(lemonc, [filePath, '-o', outputPath], {
+            const process = cp.spawn(lemonc, [filePath, '--target', 'exe', '-o', outputPath], {
                 windowsHide: true
             });
 
@@ -209,4 +209,8 @@ export async function compileWithAnnotation(): Promise<void> {
             });
         });
     });
+}
+
+function quoteForShell(value: string): string {
+    return `"${value.replace(/"/g, '\\"')}"`;
 }

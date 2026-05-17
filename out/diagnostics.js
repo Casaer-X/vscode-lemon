@@ -63,11 +63,11 @@ class LemonDiagnosticsProvider {
         const braceStack = [];
         const parenStack = [];
         const bracketStack = [];
+        let inBlockComment = false;
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
             let inString = false;
             let stringChar = '';
-            let inBlockComment = false;
             for (let j = 0; j < line.length; j++) {
                 const char = line[j];
                 const prevChar = j > 0 ? line[j - 1] : '';
@@ -254,6 +254,22 @@ class LemonDiagnosticsProvider {
                     }
                 }
             }
+            // Check for bare method calls (must use this.method() or ClassName.method())
+            if (currentClass && braceDepth > classBraceDepth) {
+                const bareCallMatch = trimmed.match(/^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/);
+                if (bareCallMatch) {
+                    const methodName = bareCallMatch[1];
+                    if (!this.isKeyword(methodName) && !this.isBuiltin(methodName) && !this.isTypeKeyword(methodName)) {
+                        // Check if it's a method of the current class (not a variable)
+                        if (declaredFunctions.has(methodName) && !declaredVariables.has(methodName)) {
+                            const idx = line.indexOf(methodName);
+                            if (idx >= 0) {
+                                diagnostics.push(this.createDiagnostic(document, i, idx, i, idx + methodName.length, `Method '${methodName}' must be called as 'this.${methodName}()' or '${currentClass}.${methodName}()'`, vscode.DiagnosticSeverity.Error));
+                            }
+                        }
+                    }
+                }
+            }
         }
         return diagnostics;
     }
@@ -314,7 +330,9 @@ class LemonDiagnosticsProvider {
     isBuiltin(name) {
         const builtins = new Set([
             'printf', 'scanf', 'malloc', 'free', 'gc_alloc',
-            'gc_mark', 'gc_sweep', 'type_of', 'sizeof'
+            'gc_mark', 'gc_sweep', 'type_of', 'sizeof',
+            'exit', 'clock', 'strlen', 'strcmp', 'srand', 'rand',
+            'String', 'Array', 'Map'
         ]);
         return builtins.has(name);
     }

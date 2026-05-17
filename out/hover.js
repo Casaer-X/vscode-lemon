@@ -117,7 +117,7 @@ class LemonHoverProvider {
             'final': 'Modifier - cannot be extended or overridden.',
             'new': 'Creates a new instance.\n\n```lemon\nMyClass obj = new MyClass();\n```',
             'delete': 'Deallocates memory.',
-            'this': 'Reference to the current instance.',
+            'this': 'Reference to the current instance.\n\nUse `this.methodName()` to call instance methods and `this.field` to access fields within the class.\n\n```lemon\nthis.name = "Alice";\nthis.greet();\n```',
             'super': 'Reference to the parent class.',
             'instanceof': 'Checks if an object is an instance of a class.',
             'sizeof': 'Returns the size of a type in bytes.',
@@ -136,6 +136,7 @@ class LemonHoverProvider {
             'import': 'Imports a module.',
             'package': 'Declares the package.',
             'extern': 'Declares an external function.',
+            'var': 'Type inference keyword - automatically infers the type from the initializer.',
         };
         return docs[word];
     }

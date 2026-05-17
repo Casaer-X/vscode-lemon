@@ -305,7 +305,7 @@
       "patterns": [
         {
           "name": "keyword.control.lemon",
-          "match": "\\b(if|else|for|while|do|break|continue|return|try|catch|finally|throw|switch|case|default|goto)\\b"
+          "match": "\\b(if|else|for|while|do|break|continue|return|try|catch|finally|throw|switch|case|default|goto|match|in)\\b"
         },
         {
           "name": "keyword.other.lemon",
@@ -321,7 +321,7 @@
         },
         {
           "name": "keyword.control.class.lemon",
-          "match": "\\b(class|interface|extends|implements|abstract)\\b"
+          "match": "\\b(class|interface|enum|extends|implements|abstract)\\b"
         },
         {
           "name": "storage.modifier.lemon",
@@ -354,6 +354,10 @@
         {
           "name": "keyword.operator.arrow.lemon",
           "match": "(->)"
+        },
+        {
+          "name": "keyword.operator.fat-arrow.lemon",
+          "match": "(=>)"
         }
       ]
     },

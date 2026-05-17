@@ -37,12 +37,12 @@ export class LemonDiagnosticsProvider {
         const braceStack: { line: number; char: number }[] = [];
         const parenStack: { line: number; char: number }[] = [];
         const bracketStack: { line: number; char: number }[] = [];
+        let inBlockComment = false;
 
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
             let inString = false;
             let stringChar = '';
-            let inBlockComment = false;
 
             for (let j = 0; j < line.length; j++) {
                 const char = line[j];
@@ -166,6 +166,7 @@ export class LemonDiagnosticsProvider {
         const declaredFunctions = new Map<string, number>();
         const declaredVariables = new Map<string, number>();
         const declaredFields = new Set<string>();
+        const currentClassMethods = new Set<string>();
         let currentClass: string | null = null;
         let braceDepth = 0;
         let classBraceDepth = -1;
@@ -186,6 +187,7 @@ export class LemonDiagnosticsProvider {
                         currentClass = null;
                         classBraceDepth = -1;
                         declaredFields.clear();
+                        currentClassMethods.clear();
                     }
                 }
             }
@@ -226,6 +228,9 @@ export class LemonDiagnosticsProvider {
                     ));
                 }
                 declaredFunctions.set(funcName, i);
+                if (currentClass && braceDepth > classBraceDepth) {
+                    currentClassMethods.add(funcName);
+                }
             }
 
             // Check for field declarations
@@ -289,19 +294,22 @@ export class LemonDiagnosticsProvider {
 
             // Check for bare method calls (must use this.method() or ClassName.method())
             if (currentClass && braceDepth > classBraceDepth) {
-                const bareCallMatch = trimmed.match(/^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/);
-                if (bareCallMatch) {
-                    const methodName = bareCallMatch[1];
-                    if (!this.isKeyword(methodName) && !this.isBuiltin(methodName) && !this.isTypeKeyword(methodName)) {
-                        // Check if it's a method of the current class (not a variable)
-                        if (declaredFunctions.has(methodName) && !declaredVariables.has(methodName)) {
-                            const idx = line.indexOf(methodName);
-                            if (idx >= 0) {
-                                diagnostics.push(this.createDiagnostic(
-                                    document, i, idx, i, idx + methodName.length,
-                                    `Method '${methodName}' must be called as 'this.${methodName}()' or '${currentClass}.${methodName}()'`,
-                                    vscode.DiagnosticSeverity.Error
-                                ));
+                const bareCallMatches = trimmed.match(/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g);
+                if (bareCallMatches) {
+                    for (const match of bareCallMatches) {
+                        const methodNameMatch = match.match(/^([a-zA-Z_][a-zA-Z0-9_]*)/);
+                        if (!methodNameMatch) continue;
+                        const methodName = methodNameMatch[1];
+                        if (!this.isKeyword(methodName) && !this.isBuiltin(methodName) && !this.isTypeKeyword(methodName)) {
+                            if (declaredFunctions.has(methodName) && !declaredVariables.has(methodName) && currentClassMethods.has(methodName)) {
+                                const idx = line.indexOf(methodName);
+                                if (idx >= 0) {
+                                    diagnostics.push(this.createDiagnostic(
+                                        document, i, idx, i, idx + methodName.length,
+                                        `Method '${methodName}' must be called as 'this.${methodName}()' or '${currentClass}.${methodName}()'`,
+                                        vscode.DiagnosticSeverity.Error
+                                    ));
+                                }
                             }
                         }
                     }
