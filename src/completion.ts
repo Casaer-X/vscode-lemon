@@ -116,6 +116,63 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
             return items;
         }
 
+        // System class members
+        if (objectName === 'System') {
+            const systemMethods = [
+                { name: 'printf', detail: 'Method: void', doc: 'Print formatted output' },
+                { name: 'println', detail: 'Method: void', doc: 'Print line' },
+                { name: 'exit', detail: 'Method: void', doc: 'Exit program with code' },
+                { name: 'currentTimeMillis', detail: 'Method: long', doc: 'Current time in milliseconds' },
+            ];
+            for (const m of systemMethods) {
+                const item = new vscode.CompletionItem(m.name, vscode.CompletionItemKind.Method);
+                item.detail = m.detail;
+                item.documentation = new vscode.MarkdownString(m.doc);
+                items.push(item);
+            }
+            return items;
+        }
+
+        // Array class members
+        if (objectName === 'Array') {
+            const arrayMethods = [
+                { name: 'size', detail: 'Method: int', doc: 'Returns the number of elements' },
+                { name: 'add', detail: 'Method: void', doc: 'Adds an element to the end' },
+                { name: 'push', detail: 'Method: void', doc: 'Adds an element to the end (alias for add)' },
+                { name: 'get', detail: 'Method: T', doc: 'Gets element at index' },
+                { name: 'set', detail: 'Method: void', doc: 'Sets element at index' },
+                { name: 'remove', detail: 'Method: void', doc: 'Removes element at index' },
+                { name: 'clear', detail: 'Method: void', doc: 'Removes all elements' },
+                { name: 'contains', detail: 'Method: bool', doc: 'Checks if element exists' },
+            ];
+            for (const m of arrayMethods) {
+                const item = new vscode.CompletionItem(m.name, vscode.CompletionItemKind.Method);
+                item.detail = m.detail;
+                item.documentation = new vscode.MarkdownString(m.doc);
+                items.push(item);
+            }
+            return items;
+        }
+
+        // Map class members
+        if (objectName === 'Map') {
+            const mapMethods = [
+                { name: 'size', detail: 'Method: int', doc: 'Returns the number of entries' },
+                { name: 'put', detail: 'Method: void', doc: 'Adds a key-value pair' },
+                { name: 'get', detail: 'Method: V', doc: 'Gets value by key' },
+                { name: 'remove', detail: 'Method: void', doc: 'Removes entry by key' },
+                { name: 'containsKey', detail: 'Method: bool', doc: 'Checks if key exists' },
+                { name: 'clear', detail: 'Method: void', doc: 'Removes all entries' },
+            ];
+            for (const m of mapMethods) {
+                const item = new vscode.CompletionItem(m.name, vscode.CompletionItemKind.Method);
+                item.detail = m.detail;
+                item.documentation = new vscode.MarkdownString(m.doc);
+                items.push(item);
+            }
+            return items;
+        }
+
         const documentSymbols = this.extractDocumentSymbols(document);
         if (documentSymbols.classes.includes(objectName)) {
             const classMethods = this.findClassMethods(objectName, document);
@@ -177,6 +234,16 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
                 { name: 'substring', detail: 'Method: String', doc: 'Extracts substring' },
                 { name: 'indexOf', detail: 'Method: int', doc: 'Finds index of substring' },
                 { name: 'replace', detail: 'Method: String', doc: 'Replaces substring' },
+                { name: 'startsWith', detail: 'Method: bool', doc: 'Checks if starts with prefix' },
+                { name: 'endsWith', detail: 'Method: bool', doc: 'Checks if ends with suffix' },
+                { name: 'contains', detail: 'Method: bool', doc: 'Checks if contains substring' },
+                { name: 'split', detail: 'Method: Array<String>', doc: 'Splits by delimiter' },
+                { name: 'charAt', detail: 'Method: char', doc: 'Gets character at index' },
+                { name: 'isEmpty', detail: 'Method: bool', doc: 'Checks if string is empty' },
+                { name: 'join', detail: 'Static Method: String', doc: 'Joins array elements with separator' },
+                { name: 'intToString', detail: 'Static Method: String', doc: 'Converts int to String' },
+                { name: 'longToString', detail: 'Static Method: String', doc: 'Converts long to String' },
+                { name: 'doubleToString', detail: 'Static Method: String', doc: 'Converts double to String' },
             ];
             for (const m of stringMethods) {
                 const item = new vscode.CompletionItem(m.name, vscode.CompletionItemKind.Method);
@@ -415,23 +482,16 @@ export class LemonCompletionProvider implements vscode.CompletionItemProvider {
 
     private createBuiltinCompletions(): vscode.CompletionItem[] {
         const builtins = [
-            { name: 'printf', detail: 'Function', doc: 'Print formatted output' },
-            { name: 'scanf', detail: 'Function', doc: 'Read formatted input' },
-            { name: 'malloc', detail: 'Function', doc: 'Allocate memory' },
-            { name: 'free', detail: 'Function', doc: 'Free memory' },
-            { name: 'exit', detail: 'Function', doc: 'Exit program with code' },
-            { name: 'clock', detail: 'Function', doc: 'Get clock ticks' },
-            { name: 'strlen', detail: 'Function', doc: 'Get string length' },
-            { name: 'strcmp', detail: 'Function', doc: 'Compare strings' },
-            { name: 'srand', detail: 'Function', doc: 'Set random seed' },
-            { name: 'rand', detail: 'Function', doc: 'Generate random number' },
-            { name: 'gc_alloc', detail: 'Function', doc: 'GC allocate' },
-            { name: 'gc_mark', detail: 'Function', doc: 'GC mark' },
-            { name: 'gc_sweep', detail: 'Function', doc: 'GC sweep' },
-            { name: 'type_of', detail: 'Function', doc: 'Get type info' },
+            { name: 'System', detail: 'Class', doc: 'System utilities (printf, println, exit, etc.)' },
+            { name: 'String', detail: 'Class', doc: 'String type with methods' },
+            { name: 'Array', detail: 'Class', doc: 'Generic array type' },
+            { name: 'Map', detail: 'Class', doc: 'Generic map type' },
+            { name: 'StringBuilder', detail: 'Class', doc: 'Mutable string builder' },
+            { name: 'File', detail: 'Class', doc: 'File I/O operations' },
+            { name: 'Character', detail: 'Class', doc: 'Character utilities' },
         ];
         return builtins.map(b => {
-            const item = new vscode.CompletionItem(b.name, vscode.CompletionItemKind.Function);
+            const item = new vscode.CompletionItem(b.name, vscode.CompletionItemKind.Class);
             item.detail = b.detail;
             item.documentation = new vscode.MarkdownString(b.doc);
             return item;
